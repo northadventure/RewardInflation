@@ -251,15 +251,16 @@
       <section id="additional-results">
         <h2>Additional results</h2>
         <h3>The exploration–exploitation trade-off in reward inflation</h3>
+        <p>Reward inflation also helped tabular Q-learning on standard FrozenLake, where reaching the goal is the only way to earn a reward. On the deceptive map, a nearby goal offers a smaller payoff. At high inflation rates, agents more often learned to take that payoff, suggesting that they may need more time to explore the route to the more valuable goal.</p>
           <figure><a href="assets/frozenlake.png"><img src="assets/frozenlake.png" alt="Standard and deceptive eight-by-eight FrozenLake maps from Figure 4 of the paper"></a>
-            <figcaption><strong>Two ways to play FrozenLake.</strong> On the left, the agent crosses slippery ice to reach a goal worth 1 reward. Falling into a hole ends the attempt. On the right, a nearby goal offers 0.25 and also ends the attempt. Once the agent discovers this smaller reward, will it keep exploring far enough to find the larger one?</figcaption></figure>
+            <figcaption><strong>Two ways to play FrozenLake.</strong> On the left, the agent crosses slippery ice to reach a goal worth 1 reward. Falling into a hole ends the attempt. On the right, a nearby goal offers 0.25 and also ends the attempt. Reaching the distant goal still earns 1.</figcaption></figure>
         <figure>
           <a href="assets/table-3-frozenlake.png"><img loading="lazy" src="assets/table-3-frozenlake.png" alt="Table 3. TD-error slope, success rate, and learning-curve area across nine inflation rates on standard FrozenLake."></a>
           <figcaption><strong>How often does the agent reach the goal?</strong> Read the success-rate column as the fraction of attempts that end at the goal. Averaged over 32 training runs, agents succeeded on 47.8% of attempts without inflation and 58.4% with 50% inflation. The AUC column summarizes success throughout training, so it also reflects how early agents learned to cross the lake.</figcaption>
         </figure>
         <figure>
           <a href="assets/table-14-frozenlake.png"><img loading="lazy" src="assets/table-14-frozenlake.png" alt="Table 14. Percentage of runs favoring the nearby low-reward goal under two exploration schedules."></a>
-          <figcaption><strong>How often does training lead to the smaller goal?</strong> Each percentage counts training runs in which the trained agent reached the nearby goal more often than the distant one during evaluation. At 50% inflation, this happened in 30 of 32 runs (93.8%) when exploration declined quickly. Giving agents more time to try different moves reduced that count to 19 of 32 (59.4%).</figcaption>
+          <figcaption><strong>How often does training lead to the smaller goal?</strong> Each percentage counts training runs in which the trained agent reached the nearby goal more often than the distant one during evaluation. When exploration declined quickly, 6 of 32 runs favored the smaller goal without inflation, compared with 30 of 32 at 50% inflation. Keeping exploration active for longer reduced that count to 19 of 32 at the same 50% rate.</figcaption>
         </figure>
         <h3>Environmental noise in MuJoCo</h3>
         <p>Across four MuJoCo tasks, Gaussian noise in observations, rewards, and actions reduced performance for both SAC agents. Under these noisy conditions, the agent trained with 2% inflation performed comparably to or slightly better than the 0% baseline (<a href="assets/paper.pdf#page=25">Figure 14</a>).</p>
