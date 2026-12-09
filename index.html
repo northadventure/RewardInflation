@@ -3,40 +3,311 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reward Inflation</title>
+  <meta name="description" content="Reward Inflation: a simple way to adapt reward scale over the course of reinforcement learning.">
+  <title>Reward Inflation — A Healthy Stimulus for Reinforcement Learning</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18252b;
+      --muted: #53636a;
+      --paper: #fff;
+      --line: #dbe2dc;
+      --green: #176b53;
+      --mint: #e5f1e9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.65 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: inherit; }
+
+    .page {
+      width: min(100% - 40px, 920px);
+      margin: 0 auto;
+    }
+
+    header { padding: 52px 0 40px; text-align: center; }
+    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4em; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+    nav a { text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .affiliations { color: var(--muted); font-size: .9rem; }
+    h2 { text-align: center; }
+    .overview { margin-inline: auto; }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--green);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+    }
+
+    .subtitle {
+      max-width: 680px;
+      margin: 24px 0 0;
+      color: var(--muted);
+      font-size: clamp(1.1rem, 2.6vw, 1.45rem);
+    }
+
+    h1, .subtitle { margin-inline: auto; text-align: center; }
+
+    .authors { margin: 20px 0 0; font-size: 0.96rem; }
+
+    .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+    .button {
+      display: inline-block;
+      padding: 11px 17px;
+      border: 1px solid var(--green);
+      border-radius: 5px;
+      background: var(--green);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .button.secondary { background: transparent; color: var(--green); }
+    .button:hover { filter: brightness(0.94); }
+
+    main { border-top: 1px solid var(--line); }
+
+    section { padding: 38px 0; border-bottom: 1px solid var(--line); }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.32rem;
+      letter-spacing: -0.025em;
+    }
+
+    p { margin: 0; }
+
+    .overview { max-width: 760px; color: #35454b; font-size: 1.08rem; }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+    }
+
+    .card h3 { margin: 0 0 7px; font-size: 1.06rem; }
+    .card p { color: var(--muted); font-size: 0.96rem; }
+
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 10px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+    th:first-child { text-align: left; }
+    thead { background: var(--mint); }
+    .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
+    figure { margin: 0; }
+    figure + figure { margin-top: 2rem; }
+    .method-text p + p { margin-top: .75em; }
+    figure img { width: 100%; display: block; }
+    figcaption, .note { margin-top: 10px; font-size: .92rem; color: var(--muted); }
+
+    .method-text { max-width: 72ch; margin-inline: auto; }
+    .method-text h3 { margin: 1.6em 0 .4em; }
+    .formula { margin: 1em 0; padding: .7em 1em; background: var(--mint); border-left: 3px solid var(--green); font: 1.25rem/1.6 Georgia, serif; }
+    .interpretation { margin: 1.2em auto 0; max-width: 72ch; }
+
+    .table-scroll { overflow-x: auto; margin: 1.4em 0; }
+    .table-scroll th, .table-scroll td { white-space: nowrap; padding: .5em .75em; }
+    caption { text-align: left; font-weight: 700; padding-bottom: .6em; }
+    .citation-box { position: relative; }
+    #citation pre { padding-right: 4rem; font-size: 0.82rem; line-height: 1.5; }
+    .citation-tools { position: absolute; top: .5rem; right: .5rem; display: flex; align-items: center; justify-content: flex-end; gap: .65rem; font-size: .85rem; }
+    .citation-tools button { display: grid; place-items: center; width: 36px; height: 36px; background: white; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+    .citation-tools button:hover { background: var(--paper); border-color: currentColor; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1em; background: var(--paper); border: 1px solid var(--line); }
+
+    footer { padding: 22px 0 38px; color: var(--muted); font-size: 0.85rem; }
+
+    @media (max-width: 620px) {
+      header { padding: 54px 0 40px; }
+      .method-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <h1>Reward Inflation</h1>
-    <p>A Healthy Stimulus for Reinforcement Learning</p>
-    <nav>
-      <a href="#overview">Overview</a>
-      <a href="#method">Method</a>
-      <a href="#results">Results</a>
-      <a href="#code">Code</a>
-    </nav>
-  </header>
+  <div class="page">
+    <nav aria-label="Page sections"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#theory">Theory</a><a href="#results">Result</a><a href="#dormant-neurons">Plasticity</a><a href="#additional-results">Additional results</a><a href="#citation">Citation</a></nav>
+    <header>
+      <p class="eyebrow">NeurIPS 2026</p>
+      <h1>Reward Inflation</h1>
+      <p class="subtitle">A Healthy Stimulus for Reinforcement Learning</p>
+      <p class="authors">Ganghun Lee<sup>1</sup>, Minji Kim<sup>1</sup>, Minsu Lee<sup>2</sup>, and Byoung-Tak Zhang<sup>1</sup></p>
+      <p class="affiliations"><sup>1</sup> Seoul National University &nbsp; <sup>2</sup> Sungshin Women’s University</p>
+      <div class="actions">
+        <a class="button" href="assets/paper.pdf">Paper</a>
+        <a class="button" href="assets/slides.pdf">Slides</a>
+        <a class="button" href="https://github.com/northadventure/RewardInflation">Code</a>
+      </div>
+    </header>
 
-  <main>
-    <section id="overview">
-      <h2>Overview</h2>
-      <p>Short explanation of the paper.</p>
-    </section>
+    <main>
+      <section id="overview">
+        <h2>Overview</h2>
+        <p class="overview">Reward inflation gradually increases the scale of rewards during training. This simple change can make off-policy learning more responsive to recent experience, sustain gradient signals, and improve performance across reinforcement-learning tasks.</p>
+      </section>
 
-    <section id="method">
-      <h2>Method</h2>
-      <p>Explain reward inflation and Fed.</p>
-    </section>
+      <section id="method">
+        <h2>Method · How reward inflation works</h2>
+        <div class="method-text">
+          <h3>Scale rewards when collecting experience</h3>
+          <p>Let <i>g</i> count environment steps and let ρ be a fixed inflation rate over an interval of <i>Y</i> steps. The reward scale starts at one and compounds smoothly. The agent stores the scaled reward in replay.</p>
+          <div class="formula"><i>I</i>(<i>g</i>) = (1 + ρ)<sup><i>g</i>/<i>Y</i></sup><br><i>r</i>′<sub><i>g</i></sub> = <i>I</i>(<i>g</i>) · <i>r</i><sub><i>g</i></sub></div>
+          <p>At 2% per 100,000 steps, a reward of 1 enters the buffer as 1.00 at the start, 1.02 at step 100,000, approximately 1.22 at one million steps, and 1.81 at three million steps. Each transition keeps the value it had when collected.</p>
+          <figure style="margin-top: 1.2em">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="assets/reward-scale.png">
+              <img src="assets/reward-scale.gif" width="720" height="320" style="height: auto" alt="The inflation level I(g) rises from 1.00 to 1.81 over three million environment steps.">
+            </picture>
+            <figcaption>(Example) The inflation level <i>I</i>(<i>g</i>) compounds at 2% per 100,000 steps. By 3M steps, each newly collected reward is multiplied by 1.02<sup>30</sup> ≈ 1.81. Earlier replay entries keep their original values.</figcaption>
+          </figure>
+          <h3>Fed adjusts the rate as learning progresses</h3>
+          <p>Fed draws inspiration from the Taylor rule, originally proposed to guide central banks in setting interest rates in response to inflation and the output gap.</p>
+          <p>Fed tracks short- and long-term moving averages of the gradient norm. It uses the actor gradient for SAC and the Q-loss gradient for DQN. Let <i>q</i><sub><i>k</i></sub> be the short-term average divided by the long-term average at controller update <i>k</i>. Fed computes a proposed rate around a target ρ<sup>∗</sup>, then smooths the change.</p>
+          <div class="formula">ρ<sub>proposed</sub> = ρ<sup>∗</sup> − λ₁(<i>q</i><sub><i>k</i></sub> − 1) − λ₂(<i>q</i><sub><i>k</i></sub> − <i>q</i><sub><i>k</i>−1</sub>)</div>
+          <p>The first correction responds to how far recent gradients have moved from their longer-term level. The second responds to how quickly the ratio is changing. In HalfCheetah, Fed lowered inflation as gradients peaked. In Swimmer, it raised inflation as gradients weakened.</p>
+          <figure style="margin: 1.2em 0">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="assets/fed-example.png">
+              <img src="assets/fed-example.gif" width="800" height="570" style="height: auto" alt="Simulated Fed example over three million steps. Rising gradient norms push the short average above the long average and lower the rate below 2%. Falling norms reverse the response. The level compounds at the changing rate.">
+            </picture>
+            <figcaption>(Example) <strong>Fed with a target of 2% per 100,000 steps.</strong> This illustrative simulation uses a synthetic gradient signal. Read across each row: the ratio of the moving averages drives the rate adjustment, and the adjusted rate determines how fast the reward multiplier grows. A rate below target still raises the level whenever the rate is positive.</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="theory">
+        <h2>Theoretical conclusions</h2>
+        <div class="method-text">
+          <h3>How does collecting experience at different inflation levels affect learning from replay?</h3>
+          <p>Consider the Q-learning target for a transition collected at step <i>g</i>. Its immediate reward carries the scale from that step, while its next-state value comes from the target network.</p>
+          <div class="formula"><i>y</i> = <i>I</i>(<i>g</i>) · <i>r</i> + γ max<sub><i>a</i>′</sub> <i>Q</i><sub>target</sub>(<i>s</i>′, <i>a</i>′)</div>
+          <p>Two otherwise identical transitions sampled equally often can therefore contribute differently to learning. The derivation assumes that transitions collected at different times have approximately the same distribution of states, actions, unscaled rewards, and next states. Under this assumption, with the critic held fixed, the expected reward-driven part of the update scales with <i>I</i>(<i>g</i>). The total update also depends on the value estimate and the bootstrap term, so its size can vary across samples.</p>
+          <div class="formula">I(g + Δ) / I(g) = (1 + ρ)<sup>Δ/Y</sup></div>
+          <p>For a fixed rate ρ per Y steps, the relative weight of the reward-driven component depends only on the age gap Δ. At 2% per 100K steps, transitions collected 1M steps apart have a scale ratio of about 1.22, wherever that window falls during training.</p>
+          <h3>Value and gradient scaling</h3>
+          <div class="formula">Ī = E<sub>replay</sub>[I(g)] &emsp; Q<sub>θ</sub>(s, a) ≈ Ī Q<sup>∗</sup>(s, a)<br>‖∇<sub>θ</sub>L‖ ∝ Ī<sup>2</sup> &emsp; ‖∇<sub>ϕ</sub>J‖ ∝ Ī</div>
+          <p>When the critic tracks the slowly changing value scale in replay, its values approximately track the original optimal values multiplied by the buffer-average scale Ī. Under the paper’s scaling assumptions, both TD error and critic sensitivity scale with Ī, giving a quadratic dependence for the critic gradient. The advantage contributes one factor of Ī to the policy gradient. These approximations describe a moving value scale during training (paper, Eqs. 13–17).</p>
+        </div>
+      </section>
 
-    <section id="results">
-      <h2>Results</h2>
-      <p>Add key figures and findings.</p>
-    </section>
+      <section id="results">
+        <h2>Effects of reward inflation on performance</h2>
+        <h3>Performance gains over 0% inflation</h3>
+        <table aria-label="Performance gains over the baseline">
+          <thead><tr><th scope="col">Benchmark</th><th scope="col">2% inflation</th><th scope="col">Fed</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ALE · DQN</th><td>+11.53%</td><td>+12.59%</td></tr>
+            <tr><th scope="row">MuJoCo · SAC</th><td>+18.51%</td><td>+35.21%</td></tr>
+          </tbody>
+        </table>
+        <p class="note">ALE gains compare mean human-normalized scores across 30 games. MuJoCo gains compare scores normalized within each of eight tasks and then averaged.</p>
+        <p class="interpretation"><strong>The rate matters.</strong> On MuJoCo, fixed rates from 1% to 5% improved aggregate performance, while 2% deflation and 10% inflation both reduced it.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="MuJoCo · Deflation and high inflation"><table><caption>MuJoCo · Deflation and high inflation</caption><thead><tr><th scope="col">Rate per 100K steps</th><th scope="col">Normalized score</th><th scope="col">Change vs. 0%</th></tr></thead><tbody>
+          <tr><th scope="row">−2%</th><td>36.8</td><td>−46.43%</td></tr>
+          <tr><th scope="row">0%</th><td>68.6</td><td>Baseline</td></tr>
+          <tr><th scope="row">10%</th><td>46.6</td><td>−32.16%</td></tr>
+</tbody></table></div>
+        <h3>ALE · DQN on 30 Atari games</h3>
+        <figure><a href="assets/table-10-atari.png"><img src="assets/table-10-atari.png" alt="Table 10 from the paper, comparing baseline, 2% inflation, and Fed scores for each Atari game. Open full-size table."></a></figure>
+        <h3>MuJoCo · SAC on eight tasks</h3>
+        <figure><a href="assets/table-2-mujoco.png"><img src="assets/table-2-mujoco.png" alt="Table 2 from the paper, comparing fixed inflation rates, Fed, and baseline methods across eight tasks. Open full-size table."></a></figure>
+      </section>
+      <section id="dormant-neurons">
+        <h2>Relationship between reward inflation and loss of plasticity</h2>
+        <h3>Dormant neurons during training</h3>
+        <figure>
+          <a href="assets/dormancy-curves.png"><img src="assets/dormancy-curves.png" loading="lazy" alt="HalfCheetah dormant neuron fraction rising to about 43% under 5% deflation, 40% without inflation, and 33% under 10% inflation after three million steps."></a>
+          <figcaption><strong>HalfCheetah-v4.</strong> Panel (a) tracks the percentage of inactive neurons over three million steps. Panel (b) summarizes the total increase at each inflation rate. Each red point represents one rate.</figcaption>
+        </figure>
+        <p class="interpretation">Higher inflation slowed the accumulation of dormant neurons, consistent with the idea that scaling rewards can help sustain gradient signals. Yet 10% inflation produced the smallest rise in dormancy here and reduced aggregate MuJoCo performance. The fraction of active neurons alone is therefore insufficient to choose an inflation rate.</p>
+        <h3>Recovery after the direction switch</h3>
+          <figure><a href="assets/halfcheetah.png"><img src="assets/halfcheetah.png" alt="HalfCheetah learning curves comparing 0% and 2% inflation around the direction change"></a>
+            <figcaption><strong>HalfCheetah.</strong> At one million steps, the objective switches from running forward to running backward. The replay buffer still contains forward-running experience. Across eight seeds per method, 2% inflation yielded higher mean returns during early recovery (1.0M–1.2M steps). The curves drew closer later in training.</figcaption></figure>
+      </section>
+      <section id="additional-results">
+        <h2>Additional results</h2>
+        <h3>The exploration–exploitation trade-off in reward inflation</h3>
+          <figure><a href="assets/frozenlake.png"><img src="assets/frozenlake.png" alt="Standard and deceptive eight-by-eight FrozenLake maps from Figure 4 of the paper"></a>
+            <figcaption><strong>Two ways to play FrozenLake.</strong> On the left, the agent crosses slippery ice to reach a goal worth 1 reward. Falling into a hole ends the attempt. On the right, a nearby goal offers 0.25 and also ends the attempt. Once the agent discovers this smaller reward, will it keep exploring far enough to find the larger one?</figcaption></figure>
+        <figure>
+          <a href="assets/table-3-frozenlake.png"><img loading="lazy" src="assets/table-3-frozenlake.png" alt="Table 3. TD-error slope, success rate, and learning-curve area across nine inflation rates on standard FrozenLake."></a>
+          <figcaption><strong>How often does the agent reach the goal?</strong> Read the success-rate column as the fraction of attempts that end at the goal. Averaged over 32 training runs, agents succeeded on 47.8% of attempts without inflation and 58.4% with 50% inflation. The AUC column summarizes success throughout training, so it also reflects how early agents learned to cross the lake.</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/table-14-frozenlake.png"><img loading="lazy" src="assets/table-14-frozenlake.png" alt="Table 14. Percentage of runs favoring the nearby low-reward goal under two exploration schedules."></a>
+          <figcaption><strong>How often does training lead to the smaller goal?</strong> Each percentage counts training runs in which the trained agent reached the nearby goal more often than the distant one during evaluation. At 50% inflation, this happened in 30 of 32 runs (93.8%) when exploration declined quickly. Giving agents more time to try different moves reduced that count to 19 of 32 (59.4%).</figcaption>
+        </figure>
+        <h3>Environmental noise in MuJoCo</h3>
+        <p>Across four MuJoCo tasks, Gaussian noise in observations, rewards, and actions reduced performance for both SAC agents. Under these noisy conditions, the agent trained with 2% inflation performed comparably to or slightly better than the 0% baseline (<a href="assets/paper.pdf#page=25">Figure 14</a>).</p>
+        <figure><a href="assets/figure-14-noise.png"><img loading="lazy" src="assets/figure-14-noise.png" alt="Figure 14. Learning curves comparing SAC with 0% and 2% inflation on four noisy MuJoCo tasks."></a></figure>
+        <h3>Reward inflation with TD3</h3>
+        <p>Across eight MuJoCo tasks, TD3 with 2% inflation achieved a higher mean final return on six tasks and a higher area under the learning curve on seven. Scores were evaluated with the original rewards (<a href="assets/paper.pdf#page=20">Table 11</a>).</p>
+        <figure><a href="assets/table-11-td3.png"><img loading="lazy" src="assets/table-11-td3.png" alt="Table 11. TD3 final returns and areas under the learning curves on eight MuJoCo tasks with 0% and 2% inflation."></a></figure>
+      </section>
+      <section id="citation">
+        <h2>Citation</h2>
+        <div class="citation-box">
+        <div class="citation-tools">
+          <button type="button" id="copy-citation" aria-label="Copy BibTeX" title="Copy BibTeX">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+              <rect x="8" y="8" width="12" height="13" rx="2"/>
+              <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/>
+            </svg>
+          </button>
+        </div>
+        <pre><code id="bibtex">@inproceedings{lee2026rewardinflation,
+  title = {Reward Inflation: A Healthy Stimulus for Reinforcement Learning},
+  author = {Lee, Ganghun and Kim, Minji and Lee, Minsu and Zhang, Byoung-Tak},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year = {2026}
+}</code></pre>
+        </div>
+        <span id="copy-status" role="status"></span>
+      </section>
+    </main>
 
-    <section id="code">
-      <h2>Code</h2>
-      <p><a href="GITHUB_REPOSITORY_URL">View the code</a></p>
-    </section>
-  </main>
+    <footer>Reward Inflation · NeurIPS 2026</footer>
+  </div>
+  <script>
+    document.getElementById('copy-citation').addEventListener('click', async () => {
+      const citation = document.getElementById('bibtex');
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(citation.textContent);
+        status.textContent = 'Copied.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(citation);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Citation selected. Use your device’s Copy command.';
+      }
+    });
+  </script>
 </body>
 </html>
